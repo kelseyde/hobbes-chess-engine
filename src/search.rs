@@ -203,18 +203,8 @@ fn alpha_beta<NODE: NodeType>(
             return score::DRAW;
         }
 
-        if board.is_fifty_move_rule() {
-            let mated = in_check && {
-                let mut moves = MoveList::new();
-                board.gen_moves::<All>(&mut moves);
-                moves.is_empty()
-            };
-
-            return if mated {
-                score::mated_in(ply)
-            } else {
-                score::DRAW
-            };
+        if let Some(score) = board.fifty_move_rule_score(in_check, ply) {
+            return score;
         }
     }
 
@@ -1142,18 +1132,8 @@ fn qs(board: &Board, td: &mut ThreadData, mut alpha: i32, beta: i32, ply: usize)
             return score::DRAW;
         }
 
-        if board.is_fifty_move_rule() {
-            let mated = in_check && {
-                let mut moves = MoveList::new();
-                board.gen_moves::<All>(&mut moves);
-                moves.is_empty()
-            };
-
-            return if mated {
-                score::mated_in(ply)
-            } else {
-                score::DRAW
-            };
+        if let Some(score) = board.fifty_move_rule_score(in_check, ply) {
+            return score;
         }
     }
 
