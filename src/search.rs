@@ -198,8 +198,14 @@ fn alpha_beta<NODE: NodeType>(
     }
 
     // If drawn by repetition, insufficient material or fifty move rule, return a draw score.
-    if ply > 0 && is_draw(td, board) {
-        return score::DRAW;
+    if ply > 0 {
+        if is_repetition(board, td) || board.is_insufficient_material() {
+            return score::DRAW;
+        }
+
+        if let Some(score) = board.fifty_move_rule_score(in_check, ply) {
+            return score;
+        }
     }
 
     // If the maximum depth is reached, return the static evaluation of the position
@@ -1121,8 +1127,14 @@ fn qs(board: &Board, td: &mut ThreadData, mut alpha: i32, beta: i32, ply: usize)
     }
 
     // If drawn by repetition, insufficient material or fifty move rule, return zero.
-    if ply > 0 && is_draw(td, board) {
-        return score::DRAW;
+    if ply > 0 {
+        if is_repetition(board, td) || board.is_insufficient_material() {
+            return score::DRAW;
+        }
+
+        if let Some(score) = board.fifty_move_rule_score(in_check, ply) {
+            return score;
+        }
     }
 
     // If the maximum depth is reached, return the static evaluation of the position.
@@ -1329,10 +1341,6 @@ fn unmake_move(td: &mut ThreadData, ply: usize) {
     td.stack[ply].captured = None;
     td.keys.pop();
     td.nnue.undo();
-}
-
-fn is_draw(td: &ThreadData, board: &Board) -> bool {
-    board.is_fifty_move_rule() || board.is_insufficient_material() || is_repetition(board, td)
 }
 
 fn is_repetition(board: &Board, td: &ThreadData) -> bool {
