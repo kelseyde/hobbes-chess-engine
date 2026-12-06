@@ -52,8 +52,11 @@ pub mod setwise {
 }
 
 use crate::board::castling::Rights;
+use crate::board::movegen::All;
+use crate::board::moves::MoveList;
 use crate::board::observer::BoardObserver;
 use crate::board::zobrist::{Hashes, Keys};
+use crate::search::score;
 use crate::tools::fen;
 use bitboard::Bitboard;
 use moves::{Move, MoveFlag};
@@ -568,6 +571,24 @@ impl Board {
 
     pub const fn is_fifty_move_rule(&self) -> bool {
         self.hm >= 100
+    }
+
+    pub fn fifty_move_rule_score(&self, in_check: bool, ply: usize) -> Option<i32> {
+        if !self.is_fifty_move_rule() {
+            return None;
+        }
+
+        if !in_check {
+            return Some(score::DRAW);
+        }
+
+        let mut moves = MoveList::new();
+        self.gen_moves::<All>(&mut moves);
+        if moves.is_empty() {
+            Some(score::mated_in(ply))
+        } else {
+            Some(score::DRAW)
+        }
     }
 
     pub fn is_insufficient_material(&self) -> bool {
