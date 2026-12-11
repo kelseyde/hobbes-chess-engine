@@ -700,43 +700,44 @@ fn alpha_beta<NODE: NodeType>(
 
         let mut score = score::MIN;
 
+        // Late Move Reductions
+        // Moves ordered late in the list are less likely to be good, so we reduce the depth.
+        let mut r = base_reduction;
+        r += td.lmr.factorised([
+            tt_pv,
+            tt_pv && has_tt_score && tt_score > alpha,
+            tt_pv && has_tt_score && tt_depth >= depth,
+            cut_node,
+            captured.is_some(),
+            in_check,
+            gives_check,
+            !improving,
+            is_killer,
+        ]);
+        r -= lmr_good_noisy() * (move_picker.stage() == GoodNoisies) as i32;
+        r += lmr_bad_noisy() * (move_picker.stage() == BadNoisies) as i32;
+        r += lmr_fail_highs() * (td.stack[ply + 1].num_fail_highs > 2) as i32;
+        r -= lmr_complex() * (correction > lmr_complexity_margin()) as i32;
+        if is_quiet {
+            r -= ((history_score - lmr_hist_offset()) * 1024 / lmr_hist_divisor())
+                .clamp(lmr_hist_min(), lmr_hist_max());
+            r += (to_threatened && !see::see(original_board, &mv, 0, Ordering)) as i32
+                * lmr_quiet_see();
+        } else {
+            r -= captured.map_or(0, |c| see::value(c, Ordering) * 128 / lmr_mvv_divisor());
+        }
+        if is_defined(tt_mv_score) && is_defined(singular_score) {
+            let margin = tt_mv_score - singular_score;
+            r += (lmr_se_mult() * (margin - lmr_se_offset()) / lmr_se_div())
+                .clamp(0, lmr_se_max());
+        }
+
         // Principal Variation Search
         // We assume that the first move will be best, and search all others with a null window and/or
         // reduced depth. If any of those moves beat alpha, we re-search with a full window and depth.
         if depth >= lmr_min_depth()
             && searched_moves > lmr_min_moves() + root_node as i32 + 2 * pv_node as i32
         {
-            // Late Move Reductions
-            // Moves ordered late in the list are less likely to be good, so we reduce the depth.
-            let mut r = base_reduction;
-            r += td.lmr.factorised([
-                tt_pv,
-                tt_pv && has_tt_score && tt_score > alpha,
-                tt_pv && has_tt_score && tt_depth >= depth,
-                cut_node,
-                captured.is_some(),
-                in_check,
-                gives_check,
-                !improving,
-                is_killer,
-            ]);
-            r -= lmr_good_noisy() * (move_picker.stage() == GoodNoisies) as i32;
-            r += lmr_bad_noisy() * (move_picker.stage() == BadNoisies) as i32;
-            r += lmr_fail_highs() * (td.stack[ply + 1].num_fail_highs > 2) as i32;
-            r -= lmr_complex() * (correction > lmr_complexity_margin()) as i32;
-            if is_quiet {
-                r -= ((history_score - lmr_hist_offset()) * 1024 / lmr_hist_divisor())
-                    .clamp(lmr_hist_min(), lmr_hist_max());
-                r += (to_threatened && !see::see(original_board, &mv, 0, Ordering)) as i32
-                    * lmr_quiet_see();
-            } else {
-                r -= captured.map_or(0, |c| see::value(c, Ordering) * 128 / lmr_mvv_divisor());
-            }
-            if is_defined(tt_mv_score) && is_defined(singular_score) {
-                let margin = tt_mv_score - singular_score;
-                r += (lmr_se_mult() * (margin - lmr_se_offset()) / lmr_se_div())
-                    .clamp(0, lmr_se_max());
-            }
 
             let min_reduced_depth = 1;
             let max_reduced_depth = new_depth + (1 + (legal_moves <= 3) as i32);
@@ -806,10 +807,11 @@ fn alpha_beta<NODE: NodeType>(
         // If we're skipping late move reductions - due to being the first move in a non-PV node, or
         // some other reason - then we search at full depth with a null-window.
         else if !pv_node || searched_moves > 1 {
+            let reduced_depth = new_depth - (r > fds_reduction_threshold()) as i32;
             score = -alpha_beta::<NonPV>(
                 &board,
                 td,
-                new_depth,
+                reduced_depth,
                 ply + 1,
                 -alpha - 1,
                 -alpha,

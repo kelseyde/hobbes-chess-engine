@@ -146,6 +146,7 @@ tunable_params! {
     lmr_cont_4_malus_scale       = 203, 80..=280,          true;
     lmr_cont_4_malus_offset      = 66, 0..=200,            true;
     lmr_cont_4_malus_max         = 1213, 1000..=1600,      true;
+    fds_reduction_threshold      = 2048, 1024..=4096,      true;
     alpha_raise_min_depth        = 2, 0..=6,               false;
     alpha_raise_max_depth        = 12, 8..=16,             false;
     quiet_hist_bonus_scale       = 218, 80..=280,          true;
