@@ -5,7 +5,7 @@ use crate::board::piece::Piece;
 use crate::board::piece::Piece::Queen;
 use crate::board::Board;
 use crate::search::movepicker::Stage::{BadNoisies, Done, GoodNoisies};
-use crate::search::parameters::{movepick_mvv_scale, movepick_see_divisor, movepick_see_offset};
+use crate::search::parameters::{movepick_mvv_scale, movepick_quiet_check_bonus, movepick_see_divisor, movepick_see_offset};
 use crate::search::see;
 use crate::search::see::SeeType;
 use crate::search::thread::ThreadData;
@@ -236,7 +236,12 @@ fn score_move(
         } else {
             0
         };
-        entry.score = killer_bonus + quiet_score + cont_score;
+        let quiet_check_bonus = if board.gives_direct_check(*mv) && see(board, mv, 0, SeeType::Ordering) {
+            movepick_quiet_check_bonus()
+        } else {
+            0
+        };
+        entry.score = killer_bonus + quiet_score + cont_score + quiet_check_bonus;
     }
 }
 

@@ -271,6 +271,7 @@ tunable_params! {
     movepick_see_divisor         = 45, 30..=60,            true;
     movepick_see_offset          = 119, 80..=200,          true;
     movepick_mvv_scale           = 2028, 1024..=4096,      true;
+    movepick_quiet_check_bonus   = 5120, 0..=10240,        true;
     score_stability_threshold    = 16, 4..=24,             true;
     tm_soft_base                 = 24, 10..=60,            true;
     tm_soft_scale                = 46, 20..=80,            true;

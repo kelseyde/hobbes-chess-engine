@@ -663,8 +663,7 @@ fn alpha_beta<NODE: NodeType>(
 
         // SEE Pruning
         // Skip moves that lose material once all the pieces have been exchanged.
-        let is_quiet_and_not_check = is_quiet && !board.gives_direct_check(mv);
-        let see_threshold = if is_quiet_and_not_check {
+        let see_threshold = if is_quiet {
             ((see_quiet_mult1() * depth * depth) / 128 + see_quiet_mult2() * depth
                 - history_score / see_quiet_history_div()
                 - tt_pv as i32 * lmr_depth * see_quiet_ttpv_scale()
