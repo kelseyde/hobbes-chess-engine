@@ -37,6 +37,7 @@ tunable_params! {
     pc_improving_margin          = 65, 0..=100,            true;
     pc_max                       = 509, 300..=700,         true;
     pc_tt_depth_offset           = 2, 0..=4,               false;
+    pc_lerp_factor               = 50, 0..=100,            true;
     hindsight_ext_min_depth      = 1, 1..=5,               false;
     hindsight_ext_min_reduction  = 1014, 0..=5120,         true;
     hindsight_ext_eval_diff      = -17, -50..=50,          true;
