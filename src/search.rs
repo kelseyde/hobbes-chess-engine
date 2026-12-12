@@ -438,6 +438,9 @@ fn alpha_beta<NODE: NodeType>(
                     return score;
                 }
             }
+            if score >= beta - 60 && depth >= 2 {
+                depth -= 1;
+            }
         }
     }
 
