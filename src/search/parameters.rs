@@ -89,13 +89,16 @@ tunable_params! {
     se_beta_history_div          = 1019, 512..=2048,       true;
     se_dext_quiet_margin         = 10, 0..=30,             true;
     se_text_quiet_margin         = 48, 20..=120,           true;
+    se_qext_quiet_margin         = 100, 50..=200,          true;
     se_beta_noisy_base           = 59, 0..=100,            true;
     se_beta_noisy_scale          = 17, 16..=48,            true;
     se_beta_noisy_div            = 55, 40..=100,           true;
     se_dext_noisy_margin         = 7, 0..=30,              true;
     se_text_noisy_margin         = 73, 20..=120,           true;
+    se_qext_noisy_margin         = 100, 75..=250,          true;
     se_dext_pv_margin            = 96, 0..=200,            true;
     se_text_pv_margin            = 98, 0..=200,            true;
+    se_qext_pv_margin            = 100, 0..=200,           true;
     ldse_max_depth               = 7, 1..=12,              false;
     ldse_margin                  = 26, 0..=80,             true;
     ldse_dext_tt_depth_offset    = 3, 1..=5,               false;
@@ -354,5 +357,14 @@ pub fn se_text_margin(is_quiet: bool) -> i32 {
         se_text_quiet_margin()
     } else {
         se_text_noisy_margin()
+    }
+}
+
+#[inline]
+pub fn se_qext_margin(is_quiet: bool) -> i32 {
+    if is_quiet {
+        se_qext_quiet_margin()
+    } else {
+        se_qext_noisy_margin()
     }
 }
