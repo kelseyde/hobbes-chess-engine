@@ -156,7 +156,7 @@ impl<const N: usize> CorrectionHistory<N> {
     }
 }
 
-/// Returns the encoded key of the move played `offset` plies ago, if any.
+/// Returns the piece/to indexing for the move that was played `offset` plies ago, if it exists.
 fn prev_move_key(ss: &NodeStack, ply: usize, offset: usize) -> Option<u64> {
     if ply >= offset {
         let prev = &ss[ply - offset];
