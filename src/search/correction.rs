@@ -18,7 +18,7 @@ pub struct CorrectionHistory<const N: usize> {
 }
 
 pub type HashCorrectionHistory = CorrectionHistory<16384>;
-pub type FromToCorrectionHistory = CorrectionHistory<4096>;
+pub type FromToCorrectionHistory = CorrectionHistory<512>;
 
 #[derive(Default)]
 pub struct CorrectionHistories {
@@ -159,7 +159,10 @@ impl<const N: usize> CorrectionHistory<N> {
 /// Returns the encoded key of the move played `offset` plies ago, if any.
 fn prev_move_key(ss: &NodeStack, ply: usize, offset: usize) -> Option<u64> {
     if ply >= offset {
-        ss[ply - offset].mv.map(|mv| mv.encoded() as u64)
+        let prev = &ss[ply - offset];
+        let prev_pc = prev.pc?;
+        let prev_to = prev.mv?.to();
+        Some((prev_pc as u64) << 6 | (prev_to.0 as u64))
     } else {
         None
     }
