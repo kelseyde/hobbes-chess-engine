@@ -519,7 +519,7 @@ fn alpha_beta<NODE: NodeType>(
                 let double_margin = se_dext_margin(is_quiet) + se_dext_pv_margin() * pv_node as i32;
                 extension += (singular_score < s_beta - double_margin) as i32;
 
-                let triple_margin = se_text_margin(is_quiet) + se_text_pv_margin() * pv_node as i32;
+                let triple_margin = se_text_margin() + se_text_pv_margin() * pv_node as i32;
                 extension += (is_quiet && singular_score < s_beta - triple_margin) as i32;
             } else if s_beta >= beta {
                 return (s_beta * s_depth + beta) / (s_depth + 1);
