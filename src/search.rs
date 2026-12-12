@@ -477,8 +477,10 @@ fn alpha_beta<NODE: NodeType>(
         && tt_score >= beta + probcut_margin
         && tt_depth >= depth - pc_tt_depth_offset()
     {
-        td.correction_history
-            .update(board, &td.stack, depth, ply, static_eval, tt_score);
+        if !in_check {
+            td.correction_history
+                .update(board, &td.stack, depth, ply, static_eval, tt_score);
+        }
         return tt_score;
     }
 
