@@ -9,11 +9,13 @@ tunable_params! {
     asp_beta_widening_factor     = 261, 50..=400,          true;
     asp_prev_score_div           = 10271, 8000..=12000,    true;
     rfp_max_depth                = 8, 6..=12,              false;
-    rfp_base                     = 12, -50..=50,           true;
+    rfp_base                     = 2, -50..=50,           true;
     rfp_scale                    = 63, 40..=100,           true;
     rfp_improving_scale          = 56, 40..=100,           true;
     rfp_opp_worsening_scale      = 12, 0..=50,             true;
     rfp_tt_move_noisy_scale      = 5, 0..=70,              true;
+    rfp_corr_max                 = 100, 0..=200,           true;
+    rfp_corr_div                 = 3072, 2048..=4096,      true;
     rfp_lerp_factor              = 37, 0..=100,            true;
     razor_base                   = 278, 200..=500,         true;
     razor_scale                  = 252, 100..=400,         true;
