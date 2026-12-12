@@ -95,6 +95,7 @@ tunable_params! {
     se_dext_noisy_margin         = 7, 0..=30,              true;
     se_dext_pv_margin            = 96, 0..=200,            true;
     se_text_pv_margin            = 98, 0..=200,            true;
+    se_dext_corr_div             = 128, 64..=256,          true;
     ldse_max_depth               = 7, 1..=12,              false;
     ldse_margin                  = 26, 0..=80,             true;
     ldse_dext_tt_depth_offset    = 3, 1..=5,               false;
