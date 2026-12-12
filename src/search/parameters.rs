@@ -272,7 +272,6 @@ tunable_params! {
     movepick_see_divisor         = 45, 30..=60,            true;
     movepick_see_offset          = 119, 80..=200,          true;
     movepick_mvv_scale           = 2028, 1024..=4096,      true;
-    score_stability_threshold    = 16, 4..=24,             true;
     tm_soft_base                 = 24, 10..=60,            true;
     tm_soft_scale                = 46, 20..=80,            true;
     tm_soft_inc_scale            = 788, 400..=1000,        true;
@@ -284,9 +283,6 @@ tunable_params! {
     tm_best_move_base            = 2007, 1000..=2500,      true;
     tm_best_move_scale           = 70, 50..=300,           true;
     tm_best_move_min             = 862, 500..=1000,        true;
-    tm_score_base                = 1131, 800..=1800,       true;
-    tm_score_scale               = 46, 10..=100,           true;
-    tm_score_min                 = 926, 500..=1000,        true;
     thread_weight_score_offset   = 14, 0..=20,             true;
 }
 

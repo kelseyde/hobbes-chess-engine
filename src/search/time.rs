@@ -18,9 +18,6 @@ pub struct TimeParams {
     pub best_move_tm_base: f32,
     pub best_move_tm_scale: f32,
     pub best_move_tm_min: f32,
-    pub score_tm_base: f32,
-    pub score_tm_scale: f32,
-    pub score_tm_min: f32,
 }
 
 impl TimeParams {
@@ -37,9 +34,6 @@ impl TimeParams {
             best_move_tm_base: tm_best_move_base() as f32 / 1000.0,
             best_move_tm_scale: tm_best_move_scale() as f32 / 1000.0,
             best_move_tm_min: tm_best_move_min() as f32 / 1000.0,
-            score_tm_base: tm_score_base() as f32 / 1000.0,
-            score_tm_scale: tm_score_scale() as f32 / 1000.0,
-            score_tm_min: tm_score_min() as f32 / 1000.0,
         }
     }
 }
@@ -116,14 +110,12 @@ impl SearchLimits {
         nodes: u64,
         best_move_nodes: u64,
         best_move_stability: u64,
-        score_stability: u64,
     ) -> Option<Duration> {
         let p = &self.time_params;
         self.soft_time.map(|soft_time| {
             let scaled = soft_time.as_secs_f32()
                 * Self::node_tm_scale(p, depth, nodes, best_move_nodes)
-                * Self::best_move_stability_scale(p, best_move_stability)
-                * Self::score_stability_scale(p, score_stability);
+                * Self::best_move_stability_scale(p, best_move_stability);
             Duration::from_secs_f32(scaled)
         })
     }
@@ -142,12 +134,6 @@ impl SearchLimits {
     /// remained the same.
     fn best_move_stability_scale(p: &TimeParams, stability: u64) -> f32 {
         (p.best_move_tm_base - p.best_move_tm_scale * (stability as f32)).max(p.best_move_tm_min)
-    }
-
-    /// 'Score stability': scale the soft limit based on how stable the search score has been across
-    /// iterations.
-    fn score_stability_scale(p: &TimeParams, stability: u64) -> f32 {
-        (p.score_tm_base - p.score_tm_scale * stability as f32).max(p.score_tm_min)
     }
 
     fn calc_time_limits(

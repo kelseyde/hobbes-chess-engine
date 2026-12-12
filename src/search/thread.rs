@@ -8,7 +8,6 @@ use crate::search::correction::CorrectionHistories;
 use crate::search::history::Histories;
 use crate::search::lmr::LmrTable;
 use crate::search::node::NodeStack;
-use crate::search::parameters::score_stability_threshold;
 use crate::search::time::{LimitType, SearchLimits};
 use crate::search::tt::TranspositionTable;
 use crate::search::{score, MAX_PLY};
@@ -41,7 +40,6 @@ pub struct ThreadData {
     pub limits: SearchLimits,
     pub start_time: Instant,
     pub best_move_stability: u32,
-    pub score_stability: u32,
     pub local_nodes: u64,
     pub depth: i32,
     pub completed_depth: i32,
@@ -74,7 +72,6 @@ impl ThreadData {
             limits: SearchLimits::new(None, None, None, None, None, 0),
             start_time: Instant::now(),
             best_move_stability: 0,
-            score_stability: 0,
             local_nodes: 0,
             depth: 1,
             completed_depth: 0,
@@ -155,7 +152,6 @@ impl ThreadData {
         self.best_move = Move::NONE;
         self.best_score = 0;
         self.best_move_stability = 0;
-        self.score_stability = 0;
     }
 
     /// Clear the (shared) transposition table and this thread's per-thread search tables.
@@ -202,14 +198,12 @@ impl ThreadData {
     fn soft_limit_reached(&self) -> bool {
         let best_move_nodes = self.node_table.get(&self.best_move);
         let best_move_stability = self.best_move_stability as u64;
-        let score_stability = self.score_stability as u64;
 
         if let Some(soft_time) = self.limits.scaled_soft_limit(
             self.depth,
             self.local_nodes,
             best_move_nodes,
             best_move_stability,
-            score_stability,
         ) {
             if self.start_time.elapsed() >= soft_time {
                 return true;
@@ -258,17 +252,11 @@ impl ThreadData {
         false
     }
 
-    pub fn update_tm_heuristics(&mut self, prev_mv: Move, prev_score: i32, score: i32) {
+    pub fn update_tm_heuristics(&mut self, prev_mv: Move) {
         if prev_mv == self.best_move {
             self.best_move_stability += 1;
         } else {
             self.best_move_stability = 0;
-        }
-
-        if score - prev_score.abs() < score_stability_threshold() {
-            self.score_stability += 1;
-        } else {
-            self.score_stability = 0;
         }
     }
 }
