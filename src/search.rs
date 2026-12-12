@@ -396,6 +396,7 @@ fn alpha_beta<NODE: NodeType>(
                     - nmp_margin_improving() * improving as i32
             && ply as i32 > td.nmp_min_ply
             && board.has_non_pawns()
+            && td.stack[ply - 1].mv.is_some()
             && tt_flag != Upper
         {
             debug_assert!(td.stack[ply - 1].mv.is_some_and(|m| m.exists()));
