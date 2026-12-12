@@ -363,34 +363,44 @@ fn alpha_beta<NODE: NodeType>(
 
     // Pre-move-loop pruning: If the static eval indicates a fail-high or fail-low, there are several
     // heuristics we can employ to prune the node and its entire subtree, without searching any moves.
-    if !pv_node && !in_check && !singular_search {
+    if !pv_node && !singular_search {
         // Reverse Futility Pruning
         // Skip nodes where the static eval is far above beta and will thus likely fail high.
+        let rfp_eval = if !in_check {
+            Some(static_eval)
+        } else if depth < 8 {
+            Some(qs(board, td, alpha, beta, ply))
+        } else {
+            None
+        };
         let futility_margin = rfp_base() + rfp_scale() * depth
             - rfp_improving_scale() * improving as i32
             - rfp_opp_worsening_scale() * opponent_worsening as i32
             - rfp_tt_move_noisy_scale() * tt_move_noisy as i32;
-        if static_eval - futility_margin >= beta {
-            let rfp_depth = rfp_max_depth() + 2 * improving as i32;
-            if depth <= rfp_depth {
-                return lerp(beta, static_eval, rfp_lerp_factor());
-            } else if depth <= rfp_depth + 8 {
-                let score = qs(board, td, beta - 1, beta, ply);
-                if score >= beta {
-                    return score;
+        if let Some(rfp_eval) = rfp_eval {
+            if rfp_eval - futility_margin >= beta {
+                let rfp_depth = rfp_max_depth() + 2 * improving as i32;
+                if depth <= rfp_depth {
+                    return lerp(beta, rfp_eval, rfp_lerp_factor());
+                } else if depth <= rfp_depth + 8 {
+                    let score = qs(board, td, beta - 1, beta, ply);
+                    if score >= beta {
+                        return score;
+                    }
                 }
             }
         }
 
         // Razoring
         // Drop into q-search for nodes where the eval is far below alpha, and will likely fail low.
-        if static_eval < alpha - razor_base() - razor_scale() * depth * depth {
+        if !in_check && static_eval < alpha - razor_base() - razor_scale() * depth * depth {
             return qs(board, td, alpha, beta, ply);
         }
 
         // Null Move Pruning
         // Skip nodes where giving the opponent an extra move (making a 'null move') still fails high.
-        if depth >= nmp_min_depth()
+        if !in_check
+            && depth >= nmp_min_depth()
             && static_eval
                 >= beta + nmp_margin_base() + nmp_margin_scale() * depth / 128
                     - nmp_margin_improving() * improving as i32
