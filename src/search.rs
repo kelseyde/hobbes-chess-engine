@@ -516,10 +516,14 @@ fn alpha_beta<NODE: NodeType>(
                 // If the reduced search fails to beat s_beta, then we assume the TT move is singular.
                 extension = 1;
 
-                let double_margin = se_dext_margin(is_quiet) + se_dext_pv_margin() * pv_node as i32;
+                let double_margin = se_dext_margin(is_quiet)
+                    + se_dext_pv_margin() * pv_node as i32
+                    - se_dext_deep_margin() * (ply as i32 > td.depth) as i32;
                 extension += (singular_score < s_beta - double_margin) as i32;
 
-                let triple_margin = se_text_margin() + se_text_pv_margin() * pv_node as i32;
+                let triple_margin = se_text_margin()
+                    + se_text_pv_margin() * pv_node as i32
+                    - se_text_deep_margin() * (ply as i32 > td.depth) as i32;
                 extension += (is_quiet && singular_score < s_beta - triple_margin) as i32;
             } else if s_beta >= beta {
                 return (s_beta * s_depth + beta) / (s_depth + 1);
