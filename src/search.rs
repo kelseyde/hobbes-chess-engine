@@ -1227,7 +1227,7 @@ fn qs(board: &Board, td: &mut ThreadData, mut alpha: i32, beta: i32, ply: usize)
         let is_mate_score = is_mate(best_score);
 
         // Late Move Pruning
-        if !in_check && !is_recapture && !is_mate_score && searched_moves >= 2 {
+        if !is_recapture && !is_mate_score && searched_moves >= 2 {
             break;
         }
 
