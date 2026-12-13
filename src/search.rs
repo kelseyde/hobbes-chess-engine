@@ -525,8 +525,8 @@ fn alpha_beta<NODE: NodeType>(
                     + se_text_pv_margin() * pv_node as i32
                     - se_text_deep_margin() * (ply as i32 > td.depth) as i32;
                 extension += (is_quiet && singular_score < s_beta - triple_margin) as i32;
-            } else if s_beta >= beta {
-                return (s_beta * s_depth + beta) / (s_depth + 1);
+            } else if singular_score >= beta {
+                return singular_score;
             } else if tt_score >= beta {
                 extension = -3 + pv_node as i32;
             } else if cut_node {
