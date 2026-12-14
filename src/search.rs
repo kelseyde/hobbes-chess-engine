@@ -522,7 +522,7 @@ fn alpha_beta<NODE: NodeType>(
                 let triple_margin = se_text_margin() + se_text_pv_margin() * pv_node as i32;
                 extension += (is_quiet && singular_score < s_beta - triple_margin) as i32;
             } else if singular_score >= beta {
-                return singular_score;
+                return lerp(singular_score, beta, multicut_lerp_factor());
             } else if tt_score >= beta {
                 extension = -3 + pv_node as i32;
             } else if cut_node {
