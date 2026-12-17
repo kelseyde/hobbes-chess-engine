@@ -19,7 +19,7 @@ use crate::tools::bench::bench;
 use crate::tools::datagen::generate_random_openings;
 use crate::tools::perft::perft;
 use crate::tools::scale::compute_net_scale;
-use crate::tools::{fen, pretty, wdl};
+use crate::tools::{datagen, fen, pretty, wdl};
 use crate::VERSION;
 use std::io;
 use std::path::Path;
@@ -570,7 +570,9 @@ impl UCI {
             0
         });
 
-        let random_moves = self.parse_uint(&tokens, "random_moves").unwrap_or(8) as usize;
+        let random_moves = self.parse_uint(&tokens, "random_moves")
+            .map(|num| num as usize)
+            .unwrap_or(datagen::DEFAULT_RANDOM_MOVES);
 
         let dfrc = self.parse_bool(&tokens, "dfrc", false).unwrap_or_else(|_| {
             println!("info error: dfrc is not a valid boolean");

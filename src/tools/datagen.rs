@@ -7,6 +7,9 @@ use crate::tools::fen;
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng};
 
+pub const DEFAULT_RANDOM_MOVES: usize = 8;
+pub const MAX_EXIT_EVAL: i32 = 1000;
+
 pub fn generate_random_openings(
     td: &mut ThreadData,
     count: usize,
@@ -52,7 +55,7 @@ fn generate_random_opening(
 
     // Skip wildly imbalanced exits
     td.nnue.activate(&board);
-    if td.nnue.evaluate(&board).abs() > 1000 {
+    if td.nnue.evaluate(&board).abs() > MAX_EXIT_EVAL {
         return generate_random_opening(td, rng, random_moves, dfrc);
     }
 
