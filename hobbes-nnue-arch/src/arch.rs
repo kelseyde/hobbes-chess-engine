@@ -27,12 +27,12 @@ pub const L1_SIZE: usize = 1024;
 pub const L1_SHIFT: usize = 8;
 pub const L1_QUANT: usize = 128;
 
-pub const L2_SIZE: usize = 16;
+pub const L2_SIZE: usize = 32;
 pub const L3_SIZE: usize = 32;
 
 pub const Q: i64 = 64;
 pub const Q_BITS: usize = 6;
-pub const SCALE: i64 = 385;
+pub const SCALE: i64 = 391;
 
 pub type PieceSquareWeights = [i16; L0_PSQ_FEATURES * L1_SIZE];
 pub type ThreatAndPawnPairWeights = [i8; L0_THREAT_PP_COMBINED_FEATURES * L1_SIZE];
