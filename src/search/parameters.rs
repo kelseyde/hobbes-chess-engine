@@ -106,8 +106,8 @@ tunable_params! {
     lmr_quiet_div                = 300, 250..=400,         true;
     lmr_noisy_base               = 97, 50..=150,           true;
     lmr_noisy_div                = 298, 250..=400,         true;
-    lmr_complexity_margin        = 93, 0..=300,            true;
-    lmr_complex                  = 271, 0..=2048,          true;
+    lmr_curr_complexity_mult     = 1345, 1024..=2048,      true;
+    lmr_prev_complexity_mult     = 448, 256..=1024,        true;
     lmr_good_noisy               = 908, 0..=2048,          true;
     lmr_bad_noisy                = 720, 0..=2048,          true;
     lmr_fail_highs               = 4, 0..=2048,            true;

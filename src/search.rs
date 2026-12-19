@@ -298,6 +298,7 @@ fn alpha_beta<NODE: NodeType>(
 
     td.stack[ply].raw_eval = raw_eval;
     td.stack[ply].static_eval = static_eval;
+    td.stack[ply].complexity = correction.abs();
     td.stack[ply + 1].killer = None;
     td.stack[ply + 2].num_fail_highs = 0;
 
@@ -723,7 +724,10 @@ fn alpha_beta<NODE: NodeType>(
             r -= lmr_good_noisy() * (move_picker.stage() == GoodNoisies) as i32;
             r += lmr_bad_noisy() * (move_picker.stage() == BadNoisies) as i32;
             r += lmr_fail_highs() * (td.stack[ply + 1].num_fail_highs > 2) as i32;
-            r -= lmr_complex() * (correction > lmr_complexity_margin()) as i32;
+
+            r -= (lmr_curr_complexity_mult() * td.stack[ply].complexity
+                + lmr_prev_complexity_mult() * td.stack[ply - 1].complexity) / 1024;
+
             if is_quiet {
                 r -= ((history_score - lmr_hist_offset()) * 1024 / lmr_hist_divisor())
                     .clamp(lmr_hist_min(), lmr_hist_max());
