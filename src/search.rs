@@ -631,7 +631,7 @@ fn alpha_beta<NODE: NodeType>(
             && !is_mated
             && is_quiet
             && depth <= lmp_max_depth()
-            && searched_moves > late_move_threshold(depth, improvement)
+            && searched_moves > late_move_threshold(depth, improvement, history_score)
         {
             move_picker.skip_quiets();
         }

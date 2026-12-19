@@ -62,6 +62,7 @@ tunable_params! {
     lmp_factor1_scale            = 78, 50..=200,           true;
     lmp_improvement_min          = -128, -300..=0,         true;
     lmp_improvement_max          = 197, 0..=500,           true;
+    lmp_history_mult             = 55, 1..=100,            true;
     hp_max_depth                 = 4, 4..=8,               false;
     hp_base                      = 87, -2000..=2000,       true;
     hp_scale                     = -2370, -3072..=-1024,   true;
@@ -314,12 +315,12 @@ tunable_arrays! {
 }
 
 #[inline]
-pub fn late_move_threshold(depth: i32, improvement: i32) -> i32 {
+pub fn late_move_threshold(depth: i32, improvement: i32, history_score: i32) -> i32 {
     let adjust = improvement.clamp(lmp_improvement_min(), lmp_improvement_max());
     let factor0 = lmp_factor0_base() + lmp_factor0_scale() * adjust / 16;
     let factor1 = lmp_factor1_base() + lmp_factor1_scale() * adjust / 16;
 
-    (factor0 + factor1 * depth * depth) / 1024
+    (factor0 + factor1 * depth * depth + lmp_history_mult() * history_score / 1024) / 1024
 }
 
 #[inline]
