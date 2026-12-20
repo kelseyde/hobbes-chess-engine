@@ -63,7 +63,7 @@ pub fn eval_stats(td: &mut ThreadData, input: &Path) {
         println!("      MAX: {max:>10.2}");
 
         // Compute the target scaling factor to achieve the same absolute mean as the master network
-        let master_abs_mean = 713.84;
+        let master_abs_mean = 713.13;
         let scale = master_abs_mean / abs_mean * f64::from(SCALE as i32);
         println!("  TARGET SCALING FACTOR: {scale:.6}");
     }
