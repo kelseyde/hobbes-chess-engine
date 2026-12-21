@@ -703,8 +703,7 @@ fn alpha_beta<NODE: NodeType>(
         // Principal Variation Search
         // We assume that the first move will be best, and search all others with a null window and/or
         // reduced depth. If any of those moves beat alpha, we re-search with a full window and depth.
-        if depth >= lmr_min_depth()
-            && searched_moves > lmr_min_moves() + root_node as i32 + 2 * pv_node as i32
+        if searched_moves > lmr_min_moves() + root_node as i32 + 2 * pv_node as i32
         {
             // Late Move Reductions
             // Moves ordered late in the list are less likely to be good, so we reduce the depth.
@@ -738,7 +737,7 @@ fn alpha_beta<NODE: NodeType>(
                     .clamp(0, lmr_se_max());
             }
 
-            let min_reduced_depth = 1;
+            let min_reduced_depth = 0;
             let max_reduced_depth = new_depth + (1 + (legal_moves <= 3) as i32);
             let reduced_depth =
                 (new_depth - (r / LMR_QUANTISATION)).clamp(min_reduced_depth, max_reduced_depth);

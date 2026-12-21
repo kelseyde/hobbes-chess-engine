@@ -100,8 +100,7 @@ tunable_params! {
     ldse_margin                  = 26, 0..=80,             true;
     ldse_dext_tt_depth_offset    = 3, 1..=5,               false;
     ldse_dext_margin             = 37, 20..=80,            true;
-    lmr_min_depth                = 2, 1..=5,               false;
-    lmr_min_moves                = 2, 1..=4,               false;
+    lmr_min_moves                = 1, 1..=4,               false;
     lmr_quiet_base               = 88, 50..=150,           true;
     lmr_quiet_div                = 300, 250..=400,         true;
     lmr_noisy_base               = 97, 50..=150,           true;
