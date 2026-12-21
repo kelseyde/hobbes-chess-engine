@@ -599,12 +599,6 @@ fn alpha_beta<NODE: NodeType>(
             .saturating_sub(cut_node as i32);
         let to_threatened = threats.contains(mv.to());
 
-        // Check Extensions
-        // If we are in check then the position is likely tactical, so we extend the search depth.
-        if in_check && extension == 0 {
-            extension = is_quiet as i32;
-        }
-
         // Futility Pruning
         // Skip quiet moves when the static evaluation + some margin is still below alpha.
         let futility_margin = fp_base() + fp_scale() * lmr_depth + pv_node as i32 * fp_pv_node()
