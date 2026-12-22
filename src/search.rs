@@ -470,7 +470,7 @@ fn alpha_beta<NODE: NodeType>(
     // Skip nodes where the TT score exceeds beta by some large margin, indicating a likely fail-high.
     let probcut_margin = (pc_base() + depth * pc_scale() + tt_pv as i32 * pc_ttpv_margin()
         - cut_node as i32 * pc_cutnode_margin()
-        - improving as i32 * pc_improving_margin())
+        - (improving || static_eval >= beta) as i32 * pc_improving_margin())
     .min(pc_max());
     if !pv_node
         && !singular_search
@@ -721,7 +721,7 @@ fn alpha_beta<NODE: NodeType>(
                 captured.is_some(),
                 in_check,
                 gives_check,
-                !improving,
+                !(improving || static_eval >= beta),
                 is_killer,
             ]);
             r -= lmr_good_noisy() * (move_picker.stage() == GoodNoisies) as i32;
