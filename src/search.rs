@@ -438,6 +438,11 @@ fn alpha_beta<NODE: NodeType>(
                     return score;
                 }
             }
+            // NMP 'near miss' reduction: if making a null move only just fails to beat beta, a
+            // real move will likely beat it. So we reduce the search depth.
+            if score >= beta - nmp_near_miss_margin() {
+                depth -= 1;
+            }
         }
     }
 
@@ -646,8 +651,7 @@ fn alpha_beta<NODE: NodeType>(
         // Bad Noisy Pruning
         // Skip bad noisies when the static evaluation + some margin is still below alpha.
         let futility_margin = static_eval + bnp_base() + bnp_scale() * lmr_depth;
-        if !pv_node
-            && !in_check
+        if !in_check
             && lmr_depth < bnp_max_depth()
             && move_picker.stage() == BadNoisies
             && futility_margin <= alpha
