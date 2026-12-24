@@ -674,8 +674,8 @@ fn alpha_beta<NODE: NodeType>(
                 + see_quiet_offset())
             .min(0)
         } else {
-            ((see_noisy_mult1() * depth * depth) / 128
-                - see_noisy_mult2() * depth
+            ((see_noisy_mult1() * lmr_depth * lmr_depth) / 128
+                - see_noisy_mult2() * lmr_depth
                 - history_score / see_noisy_history_div()
                 - tt_pv as i32 * lmr_depth * see_noisy_ttpv_scale()
                 + see_noisy_offset())
