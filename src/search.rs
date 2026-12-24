@@ -647,8 +647,8 @@ fn alpha_beta<NODE: NodeType>(
             && !is_mated
             && !is_killer
             && is_quiet
-            && depth <= hp_max_depth()
-            && history_score < hp_base() + hp_scale() * depth * depth
+            && lmr_depth <= hp_max_depth()
+            && history_score < hp_base() + hp_scale() * lmr_depth * lmr_depth
         {
             move_picker.skip_quiets();
             continue;
