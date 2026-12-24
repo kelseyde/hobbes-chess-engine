@@ -668,7 +668,7 @@ fn alpha_beta<NODE: NodeType>(
         // SEE Pruning
         // Skip moves that lose material once all the pieces have been exchanged.
         let see_threshold = if is_quiet {
-            ((see_quiet_mult1() * depth * depth) / 128 + see_quiet_mult2() * depth
+            ((see_quiet_mult1() * lmr_depth * lmr_depth) / 128 + see_quiet_mult2() * lmr_depth
                 - history_score / see_quiet_history_div()
                 - tt_pv as i32 * lmr_depth * see_quiet_ttpv_scale()
                 + see_quiet_offset())
