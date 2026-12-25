@@ -718,6 +718,7 @@ pub fn handle_one_legal_move(
     td.depth = 1;
     td.best_move = mv;
     td.best_score = static_eval;
+    td.pv.clear(1);
     td.pv.update(0, mv);
     print_search_info(td, board, static_eval, Exact, true);
     (td.best_move, td.best_score)
