@@ -244,12 +244,17 @@ tunable_params! {
     corr_cont2_bonus_div         = 117, 64..=256,          true;
     corr_cont2_bonus_min         = -4248, -6000..=-2000,   true;
     corr_cont2_bonus_max         = 3099, 2000..=6000,      true;
+    corr_cont3_bonus_mult        = 207, 100..=300,         true;
+    corr_cont3_bonus_div         = 117, 64..=256,          true;
+    corr_cont3_bonus_min         = -4248, -6000..=-2000,   true;
+    corr_cont3_bonus_max         = 3099, 2000..=6000,      true;
     corr_pawn_weight             = 70, 1..=200,            true;
     corr_non_pawn_weight         = 72, 1..=200,            true;
     corr_major_weight            = 105, 1..=200,           true;
     corr_minor_weight            = 63, 1..=200,            true;
     corr_cont1_weight            = 97, 1..=200,            true;
     corr_cont2_weight            = 132, 1..=200,           true;
+    corr_cont3_weight            = 100, 1..=200,           true;
     see_value_pawn_pruning       = 100, 50..=150,          true;
     see_value_knight_pruning     = 258, 200..=500,         true;
     see_value_bishop_pruning     = 309, 200..=500,         true;
