@@ -115,7 +115,7 @@ impl UCI {
             MAX_THREADS
         );
         println!(
-            "option name Hash type spin default {} min 1 max 1024",
+            "option name Hash type spin default {} min 1 max 65536",
             tt::DEFAULT_TT_SIZE
         );
         println!(
