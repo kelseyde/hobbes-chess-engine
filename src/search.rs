@@ -1151,14 +1151,12 @@ fn qs(board: &Board, td: &mut ThreadData, mut alpha: i32, beta: i32, ply: usize)
     let mut tt_pv = pv_node;
     let mut tt_move = Move::NONE;
     let mut tt_eval = score::MIN;
-    let mut tt_move_noisy = false;
     if let Some(entry) = td.tt().probe(board.hash_with_50mr_bucket()) {
         tt_hit = true;
         tt_pv = tt_pv || entry.pv();
         tt_eval = entry.static_eval() as i32;
-        if can_use_tt_move(board, &entry.best_move()) {
+        if can_use_tt_move(board, &entry.best_move()) && board.is_noisy(&entry.best_move()) {
             tt_move = entry.best_move();
-            tt_move_noisy = board.is_noisy(&tt_move);
         }
         let score = entry.score(ply) as i32;
 
@@ -1203,8 +1201,7 @@ fn qs(board: &Board, td: &mut ThreadData, mut alpha: i32, beta: i32, ply: usize)
         }
     }
 
-    let skip_quiets = !in_check && (pv_node || !tt_move.exists() || tt_move_noisy);
-    let mut move_picker = MovePicker::new_qsearch(tt_move, ply, threats, skip_quiets);
+    let mut move_picker = MovePicker::new_qsearch(tt_move, ply, threats, !in_check);
 
     let mut legal_moves = 0;
     let mut searched_moves = 0;
