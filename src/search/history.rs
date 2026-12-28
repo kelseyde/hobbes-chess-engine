@@ -26,8 +26,8 @@ type ThreatBucket<T> = [[T; 2]; 2];
 /// updated regardless of the threat bucket index. The from/to and piece/to entries are linearly
 /// interpolated to get the final score for the move.
 pub struct QuietHistory {
-    from_to_entries: Box<[FromToHistory<QuietHistoryEntry>; 2]>,
-    piece_to_entries: Box<[PieceToHistory<QuietHistoryEntry>; 2]>,
+    from_to_entries: Box<[FromToHistory<ThreatBucket<i16>>; 2]>,
+    piece_to_entries: Box<[PieceToHistory<ThreatBucket<i16>>; 2]>,
 }
 
 /// History table for captures. Indexed by both the [`PieceToHistory`] and [`FromToHistory`]
@@ -48,13 +48,6 @@ pub struct ContinuationHistory {
 /// History table indexed by a single square (either the 'from' or 'to' square of a move).
 pub struct SquareHistory {
     pub entries: Box<[[i16; 64]; 2]>,
-}
-
-/// Container for a [`ThreatBucket`] and a factoriser, which are updated together for each quiet move.
-#[derive(Default, Copy, Clone)]
-struct QuietHistoryEntry {
-    factoriser: i16,
-    bucket: ThreatBucket<i16>,
 }
 
 #[derive(Default)]
@@ -190,35 +183,14 @@ impl Default for SquareHistory {
     }
 }
 
-impl QuietHistoryEntry {
-    #[inline]
-    fn score(&self, threat_index: &ThreatIndex) -> i16 {
-        self.factoriser + self.bucket[threat_index.from()][threat_index.to()]
-    }
-
-    #[inline]
-    fn update(&mut self, threat_index: &ThreatIndex, bonus: i16, factoriser_bonus: i16) {
-        self.factoriser = gravity(
-            self.factoriser as i32,
-            factoriser_bonus as i32,
-            QuietHistory::FACTORISER_MAX,
-        ) as i16;
-
-        let bucket_entry = &mut self.bucket[threat_index.from()][threat_index.to()];
-        *bucket_entry =
-            gravity(*bucket_entry as i32, bonus as i32, QuietHistory::BUCKET_MAX) as i16;
-    }
-}
-
 impl QuietHistory {
-    const FACTORISER_MAX: i32 = 8192;
     const BUCKET_MAX: i32 = 16384;
     const BONUS_MAX: i16 = Self::BUCKET_MAX as i16 / 4;
 
     pub fn get(&self, stm: Side, mv: Move, pc: Piece, threats: Bitboard) -> i16 {
         let threat_idx = ThreatIndex::new(mv, threats);
-        let from_to_score = self.from_to_entries[stm][mv.from()][mv.to()].score(&threat_idx) as i32;
-        let piece_to_score = self.piece_to_entries[stm][pc][mv.to()].score(&threat_idx) as i32;
+        let from_to_score = self.from_to_entries[stm][mv.from()][mv.to()][threat_idx.from()][threat_idx.to()] as i32;
+        let piece_to_score = self.piece_to_entries[stm][pc][mv.to()][threat_idx.from()][threat_idx.to()] as i32;
         lerp(from_to_score, piece_to_score, quiet_hist_lerp_factor()) as i16
     }
 
@@ -229,23 +201,20 @@ impl QuietHistory {
         pc: Piece,
         threats: Bitboard,
         bonus: i16,
-        factoriser_bonus: i16,
     ) {
         let bonus = bonus.clamp(-Self::BONUS_MAX, Self::BONUS_MAX);
         let threat_index = ThreatIndex::new(*mv, threats);
 
-        self.from_to_entries[stm][mv.from()][mv.to()].update(
-            &threat_index,
-            bonus,
-            factoriser_bonus,
-        );
+        let from_to_entry = &mut self.from_to_entries[stm][mv.from()][mv.to()][threat_index.from()][threat_index.to()];
+        *from_to_entry = gravity(*from_to_entry as i32, bonus as i32, QuietHistory::BUCKET_MAX) as i16;
 
-        self.piece_to_entries[stm][pc][mv.to()].update(&threat_index, bonus, factoriser_bonus);
+        let piece_to_entry = &mut self.piece_to_entries[stm][pc][mv.to()][threat_index.from()][threat_index.to()];
+        *piece_to_entry = gravity(*piece_to_entry as i32, bonus as i32, QuietHistory::BUCKET_MAX) as i16;
     }
 
     pub fn clear(&mut self) {
-        self.from_to_entries = Box::new([[[QuietHistoryEntry::default(); 64]; 64]; 2]);
-        self.piece_to_entries = Box::new([[[QuietHistoryEntry::default(); 64]; 6]; 2]);
+        self.from_to_entries = Box::new([[[[[0; 2]; 2]; 64]; 64]; 2]);
+        self.piece_to_entries = Box::new([[[[[0; 2]; 2]; 64]; 6]; 2]);
     }
 }
 
@@ -383,8 +352,6 @@ use super::*;
 
     history_bonuses!(quiet_history_bonus       (quiet_hist_bonus_scale,    quiet_hist_bonus_offset,    quiet_hist_bonus_max),
                      quiet_history_malus       (quiet_hist_malus_scale,    quiet_hist_malus_offset,    quiet_hist_malus_max));
-    history_bonuses!(quiet_factoriser_bonus    (quiet_fact_bonus_scale,    quiet_fact_bonus_offset,    quiet_fact_bonus_max),
-                     quiet_factoriser_malus    (quiet_fact_malus_scale,    quiet_fact_malus_offset,    quiet_fact_malus_max));
     history_bonuses!(capture_history_bonus     (capt_hist_bonus_scale,     capt_hist_bonus_offset,     capt_hist_bonus_max),
                      capture_history_malus     (capt_hist_malus_scale,     capt_hist_malus_offset,     capt_hist_malus_max));
     history_bonuses!(cont_history_1_bonus      (cont_hist_1_bonus_scale,   cont_hist_1_bonus_offset,   cont_hist_1_bonus_max),

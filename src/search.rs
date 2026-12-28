@@ -329,7 +329,7 @@ fn alpha_beta<NODE: NodeType>(
         let bonus = value.clamp(hindsight_hist_min(), hindsight_hist_max()) as i16;
         td.history
             .quiet_history
-            .update(!board.stm, &prev_mv, prev_pc, prev_threats, bonus, bonus);
+            .update(!board.stm, &prev_mv, prev_pc, prev_threats, bonus);
     }
 
     // Hindsight extension
@@ -905,14 +905,6 @@ fn alpha_beta<NODE: NodeType>(
         let quiet_malus =
             quiet_history_malus(depth) + new_tt_move as i16 * quiet_hist_ttmove_malus() as i16;
 
-        let quiet_factoriser_bonus = quiet_factoriser_bonus(depth)
-            - cut_node as i16 * quiet_fact_cutnode_offset() as i16
-            + new_tt_move as i16 * quiet_fact_ttmove_bonus() as i16
-            + capture_count as i16 * quiet_fact_capture_mult() as i16;
-
-        let quiet_factoriser_malus =
-            quiet_factoriser_malus(depth) + new_tt_move as i16 * quiet_fact_ttmove_malus() as i16;
-
         let capt_bonus =
             capture_history_bonus(depth) + new_tt_move as i16 * capt_hist_ttmove_bonus() as i16;
 
@@ -961,7 +953,6 @@ fn alpha_beta<NODE: NodeType>(
                 pc,
                 threats,
                 quiet_bonus,
-                quiet_factoriser_bonus,
             );
             td.history.update_continuation_history(
                 board,
@@ -988,7 +979,6 @@ fn alpha_beta<NODE: NodeType>(
                         pc,
                         threats,
                         quiet_malus,
-                        quiet_factoriser_malus,
                     );
                     td.history.update_continuation_history(
                         board,
@@ -1032,7 +1022,6 @@ fn alpha_beta<NODE: NodeType>(
                 &prev_mv,
                 prev_pc,
                 prev_threats,
-                quiet_bonus,
                 quiet_bonus,
             );
         }

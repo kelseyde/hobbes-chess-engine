@@ -159,16 +159,6 @@ tunable_params! {
     quiet_hist_malus_offset      = 15, 0..=200,            true;
     quiet_hist_ttmove_malus      = 73, 0..=200,            true;
     quiet_hist_malus_max         = 1410, 1000..=1600,      true;
-    quiet_fact_bonus_scale       = 238, 80..=320,          true;
-    quiet_fact_bonus_offset      = 30, 0..=200,            true;
-    quiet_fact_cutnode_offset    = 73, 0..=200,            true;
-    quiet_fact_ttmove_bonus      = 62, 0..=200,            true;
-    quiet_fact_capture_mult      = 9, 0..=50,              true;
-    quiet_fact_bonus_max         = 1057, 800..=1600,       true;
-    quiet_fact_malus_scale       = 88, 12..=280,           true;
-    quiet_fact_malus_offset      = 10, 0..=200,            true;
-    quiet_fact_ttmove_malus      = 86, 0..=200,            true;
-    quiet_fact_malus_max         = 1348, 1000..=1600,      true;
     quiet_hist_lerp_factor       = 41, 0..=100,            true;
     capt_hist_lerp_factor        = 27, 0..=100,            true;
     capt_hist_bonus_scale        = 232, 80..=360,          true;
