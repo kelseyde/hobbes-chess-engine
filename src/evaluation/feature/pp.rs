@@ -23,13 +23,6 @@ const PAWN_SQUARES: u32 = 48;
 /// The lowest square a pawn can stand on (a2)
 const FIRST_PAWN_SQ: Square = Square(8);
 
-/// Distinct pawn identities (relative colour, square)
-const PAWN_IDS: u32 = 2 * PAWN_SQUARES;
-
-/// The total number of pawn-pair features (every unordered pair of pawn identities)
-/// PAWN_IDS * PAWN_IDS - 1 gives ordered features, / 2 gives unordered features.
-pub const PAWN_PAIR_FEATURES: usize = (PAWN_IDS * (PAWN_IDS - 1) / 2) as usize;
-
 /// Compute the 3-wide band of same-or-adjacent-files for each square on the board.
 pub static PP_BANDS: [Bitboard; 64] = init_pp_band();
 

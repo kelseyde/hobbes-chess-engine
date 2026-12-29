@@ -115,7 +115,7 @@ impl UCI {
             MAX_THREADS
         );
         println!(
-            "option name Hash type spin default {} min 1 max 1024",
+            "option name Hash type spin default {} min 1 max 65536",
             tt::DEFAULT_TT_SIZE
         );
         println!(
@@ -362,36 +362,37 @@ impl UCI {
             None
         };
 
-        let fischer = if tokens.contains(&String::from("wtime")) {
-            let wtime = self.parse_uint(&tokens, "wtime").unwrap_or_else(|_| {
-                println!("info error: wtime is not a valid number");
-                500
-            });
+        let fischer =
+            if tokens.contains(&String::from("wtime")) || tokens.contains(&String::from("btime")) {
+                let wtime = self.parse_uint(&tokens, "wtime").unwrap_or_else(|_| {
+                    println!("info error: wtime is not a valid number");
+                    500
+                });
 
-            let btime = self.parse_uint(&tokens, "btime").unwrap_or_else(|_| {
-                println!("info error: btime is not a valid number");
-                500
-            });
+                let btime = self.parse_uint(&tokens, "btime").unwrap_or_else(|_| {
+                    println!("info error: btime is not a valid number");
+                    500
+                });
 
-            let winc = self.parse_uint(&tokens, "winc").unwrap_or_else(|_| {
-                println!("info error: winc is not a valid number");
-                0
-            });
+                let winc = self.parse_uint(&tokens, "winc").unwrap_or_else(|_| {
+                    println!("info error: winc is not a valid number");
+                    0
+                });
 
-            let binc = self.parse_uint(&tokens, "binc").unwrap_or_else(|_| {
-                println!("info error: binc is not a valid number");
-                0
-            });
+                let binc = self.parse_uint(&tokens, "binc").unwrap_or_else(|_| {
+                    println!("info error: binc is not a valid number");
+                    0
+                });
 
-            let (time, inc) = match self.board.stm {
-                White => (wtime, winc),
-                Black => (btime, binc),
+                let (time, inc) = match self.board.stm {
+                    White => (wtime, winc),
+                    Black => (btime, binc),
+                };
+
+                Some((time, inc))
+            } else {
+                None
             };
-
-            Some((time, inc))
-        } else {
-            None
-        };
 
         let softnodes = if tokens.contains(&String::from("softnodes")) {
             match self.parse_uint(&tokens, "softnodes") {
@@ -718,6 +719,7 @@ pub fn handle_one_legal_move(
     td.depth = 1;
     td.best_move = mv;
     td.best_score = static_eval;
+    td.pv.clear(1);
     td.pv.update(0, mv);
     print_search_info(td, board, static_eval, Exact, true);
     (td.best_move, td.best_score)
