@@ -255,7 +255,7 @@ fn alpha_beta<NODE: NodeType>(
 
             if !root_node
                 && !pv_node
-                && tt_depth >= depth
+                && tt_depth >= depth - (tt_score <= beta) as i32
                 && (tt_score <= alpha || cut_node)
                 && entry.flag().bounds_match(tt_score, alpha, beta)
             {
