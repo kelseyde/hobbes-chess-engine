@@ -296,22 +296,6 @@ fn alpha_beta<NODE: NodeType>(
         static_eval = raw_eval + correction;
     }
 
-    // Use the TT score as a more accurate static eval if its bounds line up with the current window.
-    let tt_adjusted_eval = if !in_check
-        && !singular_search
-        && is_defined(tt_score)
-        && !is_mate(tt_score)
-        && match tt_flag {
-        TTFlag::Upper => tt_score < static_eval,
-        TTFlag::Lower => tt_score > static_eval,
-        TTFlag::None => false,
-        TTFlag::Exact => true,
-    } {
-        tt_score
-    } else {
-        static_eval
-    };
-
     td.stack[ply].raw_eval = raw_eval;
     td.stack[ply].static_eval = static_eval;
     td.stack[ply + 1].killer = None;
@@ -386,7 +370,7 @@ fn alpha_beta<NODE: NodeType>(
             - rfp_improving_scale() * improving as i32
             - rfp_opp_worsening_scale() * opponent_worsening as i32
             - rfp_tt_move_noisy_scale() * tt_move_noisy as i32;
-        if tt_adjusted_eval - futility_margin >= beta {
+        if static_eval - futility_margin >= beta {
             let rfp_depth = rfp_max_depth() + 2 * improving as i32;
             if depth <= rfp_depth {
                 return lerp(beta, static_eval, rfp_lerp_factor());
