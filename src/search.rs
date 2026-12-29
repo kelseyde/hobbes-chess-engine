@@ -344,6 +344,9 @@ fn alpha_beta<NODE: NodeType>(
         && opponent_worsening_rate < hindsight_ext_eval_diff()
     {
         depth += 1;
+        if td.stack[ply - 1].reduction >= 2048 && opponent_worsening_rate < -70 {
+           depth += 1;
+        }
     }
 
     // Hindsight reduction
