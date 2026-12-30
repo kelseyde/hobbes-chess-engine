@@ -563,8 +563,6 @@ fn alpha_beta<NODE: NodeType>(
 
     let mut legal_moves = 0;
     let mut searched_moves = 0;
-    let mut quiet_count = 0;
-    let mut capture_count = 0;
     let mut best_score = score::MIN;
     let mut best_move = Move::NONE;
     let mut tt_mv_score = score::MIN;
@@ -822,12 +820,10 @@ fn alpha_beta<NODE: NodeType>(
         }
 
         // Register the current move, to update its history score later
-        if is_quiet && quiet_count < 32 {
+        if is_quiet && quiets.len() < 32 {
             quiets.push(mv);
-            quiet_count += 1;
-        } else if captured.is_some() && capture_count < 32 {
+        } else if captured.is_some() && captures.len() < 32 {
             captures.push(mv);
-            capture_count += 1;
         }
 
         unmake_move(td, ply);
@@ -894,7 +890,7 @@ fn alpha_beta<NODE: NodeType>(
         let quiet_bonus = quiet_history_bonus(depth)
             - cut_node as i16 * quiet_hist_cutnode_offset() as i16
             + new_tt_move as i16 * quiet_hist_ttmove_bonus() as i16
-            + capture_count as i16 * quiet_hist_capture_mult() as i16;
+            + captures.len() as i16 * quiet_hist_capture_mult() as i16;
 
         let quiet_malus =
             quiet_history_malus(depth) + new_tt_move as i16 * quiet_hist_ttmove_malus() as i16;
@@ -902,7 +898,7 @@ fn alpha_beta<NODE: NodeType>(
         let quiet_factoriser_bonus = quiet_factoriser_bonus(depth)
             - cut_node as i16 * quiet_fact_cutnode_offset() as i16
             + new_tt_move as i16 * quiet_fact_ttmove_bonus() as i16
-            + capture_count as i16 * quiet_fact_capture_mult() as i16;
+            + captures.len() as i16 * quiet_fact_capture_mult() as i16;
 
         let quiet_factoriser_malus =
             quiet_factoriser_malus(depth) + new_tt_move as i16 * quiet_fact_ttmove_malus() as i16;
@@ -916,7 +912,7 @@ fn alpha_beta<NODE: NodeType>(
         let cont_1_bonus = cont_history_1_bonus(depth)
             - cut_node as i16 * cont_hist_1_cutnode_offset() as i16
             + new_tt_move as i16 * cont_hist_1_ttmove_bonus() as i16
-            + capture_count as i16 * cont_hist_1_capture_mult() as i16;
+            + captures.len() as i16 * cont_hist_1_capture_mult() as i16;
 
         let cont_1_malus =
             cont_history_1_malus(depth) + new_tt_move as i16 * cont_hist_1_ttmove_malus() as i16;
@@ -924,7 +920,7 @@ fn alpha_beta<NODE: NodeType>(
         let cont_2_bonus = cont_history_2_bonus(depth)
             - cut_node as i16 * cont_hist_2_cutnode_offset() as i16
             + new_tt_move as i16 * cont_hist_2_ttmove_bonus() as i16
-            + capture_count as i16 * cont_hist_2_capture_mult() as i16;
+            + captures.len() as i16 * cont_hist_2_capture_mult() as i16;
 
         let cont_2_malus =
             cont_history_2_malus(depth) + new_tt_move as i16 * cont_hist_2_ttmove_malus() as i16;
