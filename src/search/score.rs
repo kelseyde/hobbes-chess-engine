@@ -1,3 +1,4 @@
+use crate::search::tt::TTFlag;
 use crate::search::MAX_PLY;
 
 pub const DRAW: i32 = 0;
@@ -57,8 +58,10 @@ pub const fn clamp(score: i32) -> i32 {
 /// Non-mate scores are stored as-is. Mate scores are stored relative to the
 /// current position rather than the root, so they remain valid on retrieval.
 #[inline]
-pub const fn to_tt(score: i32, ply: usize) -> i32 {
-    if !is_mate(score) {
+pub fn to_tt(score: i32, ply: usize, flag: TTFlag) -> i32 {
+    if flag == TTFlag::None {
+        score
+    } else if !is_mate(score) {
         score
     } else if score > 0 {
         score + ply as i32
@@ -70,8 +73,10 @@ pub const fn to_tt(score: i32, ply: usize) -> i32 {
 /// Adjust a mate score from TT storage space back into search space.
 /// This is the inverse of `to_tt`.
 #[inline]
-pub const fn to_search(score: i32, ply: usize) -> i32 {
-    if !is_mate(score) {
+pub fn to_search(score: i32, ply: usize, flag: TTFlag) -> i32 {
+    if flag == TTFlag::None {
+        score
+    } else if !is_mate(score) {
         score
     } else if score > 0 {
         score - ply as i32
