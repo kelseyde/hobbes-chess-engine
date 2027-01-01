@@ -425,7 +425,7 @@ fn alpha_beta<NODE: NodeType>(
             if score >= beta {
                 // At low depths, we can directly return the result of the null move search.
                 if td.nmp_min_ply > 0 || depth <= 14 {
-                    return if is_mate(score) { beta } else { score };
+                    return if is_mate(score) { beta } else { score.max(static_eval) };
                 }
 
                 // At high depths, we do a normal search to verify the null move result.
