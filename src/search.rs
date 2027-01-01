@@ -725,6 +725,7 @@ fn alpha_beta<NODE: NodeType>(
                     .clamp(lmr_hist_min(), lmr_hist_max());
                 r += (to_threatened && !see::see(original_board, &mv, 0, Ordering)) as i32
                     * lmr_quiet_see();
+                r += 1024 * tt_move_noisy as i32;
             } else {
                 r -= captured.map_or(0, |c| see::value(c, Ordering) * 128 / lmr_mvv_divisor());
             }
