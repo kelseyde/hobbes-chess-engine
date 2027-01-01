@@ -105,7 +105,7 @@ tunable_params! {
     lmr_min_moves                = 2, 1..=4,               false;
     lmr_quiet_base               = 88, 50..=150,           true;
     lmr_quiet_div                = 300, 250..=400,         true;
-    lmr_noisy_base               = 97, 50..=150,           true;
+    lmr_noisy_base               = -100, -150..=50,        true;
     lmr_noisy_div                = 298, 250..=400,         true;
     lmr_complexity_margin        = 93, 0..=300,            true;
     lmr_complex                  = 271, 0..=2048,          true;
