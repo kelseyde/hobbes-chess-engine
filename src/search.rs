@@ -389,7 +389,7 @@ fn alpha_beta<NODE: NodeType>(
         if tt_adjusted_eval - futility_margin >= beta {
             let rfp_depth = rfp_max_depth() + 2 * improving as i32;
             if depth <= rfp_depth {
-                return lerp(beta, static_eval, rfp_lerp_factor());
+                return lerp(beta, tt_adjusted_eval, rfp_lerp_factor());
             } else if depth <= rfp_depth + 8 {
                 let score = qs(board, td, beta - 1, beta, ply);
                 if score >= beta {
