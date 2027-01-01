@@ -378,7 +378,9 @@ fn alpha_beta<NODE: NodeType>(
         let futility_margin = rfp_base() + rfp_scale() * depth
             - rfp_improving_scale() * improving as i32
             - rfp_opp_worsening_scale() * opponent_worsening as i32
-            - rfp_tt_move_noisy_scale() * tt_move_noisy as i32;
+            - rfp_tt_move_noisy_scale() * tt_move_noisy as i32
+            - rfp_complexity_trend_margin() * complexity_trend
+                .is_some_and(|c| c < rfp_complexity_trend_margin()) as i32;
         if static_eval - futility_margin >= beta {
             let rfp_depth = rfp_max_depth() + 2 * improving as i32;
             if depth <= rfp_depth {
@@ -729,7 +731,6 @@ fn alpha_beta<NODE: NodeType>(
             r += lmr_bad_noisy() * (move_picker.stage() == BadNoisies) as i32;
             r += lmr_fail_highs() * (td.stack[ply + 1].num_fail_highs > 2) as i32;
             r -= lmr_complex() * (correction > lmr_complexity_margin()) as i32;
-            r += complexity_trend_reduction(complexity_trend);
             if is_quiet {
                 r -= ((history_score - lmr_hist_offset()) * 1024 / lmr_hist_divisor())
                     .clamp(lmr_hist_min(), lmr_hist_max());
