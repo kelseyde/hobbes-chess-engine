@@ -298,14 +298,23 @@ fn alpha_beta<NODE: NodeType>(
 
     td.stack[ply].raw_eval = raw_eval;
     td.stack[ply].static_eval = static_eval;
+    td.stack[ply].correction = correction;
     td.stack[ply + 1].killer = None;
     td.stack[ply + 2].num_fail_highs = 0;
+
 
     // We are 'improving' if the static eval of the current position is greater than it was on our
     // previous turn. If improving, we can be more aggressive in our beta pruning - where the eval
     // is too high - but should be more cautious in our alpha pruning - where the eval is too low.
-    let improvement = calc_improvement(td, ply, static_eval, in_check);
-    let improving = improvement > 0;
+    // Similarly, complexity trend tracks whether the position is becoming more or less complex.
+    let (improvement, complexity_trend) = calc_improvement_and_complexity_trend(
+        td,
+        ply,
+        static_eval,
+        correction,
+        in_check
+    );
+    let improving = improvement.is_some_and(|i| i > 0);
 
     let opponent_worsening_rate = calc_opponent_worsening(td, ply, static_eval, in_check);
     let opponent_worsening = opponent_worsening_rate > 0;
@@ -720,6 +729,7 @@ fn alpha_beta<NODE: NodeType>(
             r += lmr_bad_noisy() * (move_picker.stage() == BadNoisies) as i32;
             r += lmr_fail_highs() * (td.stack[ply + 1].num_fail_highs > 2) as i32;
             r -= lmr_complex() * (correction > lmr_complexity_margin()) as i32;
+            r += complexity_trend_reduction(complexity_trend);
             if is_quiet {
                 r -= ((history_score - lmr_hist_offset()) * 1024 / lmr_hist_divisor())
                     .clamp(lmr_hist_min(), lmr_hist_max());
@@ -1364,13 +1374,19 @@ fn can_use_tt_move(board: &Board, tt_move: &Move) -> bool {
 }
 
 #[inline]
-fn calc_improvement(td: &ThreadData, ply: usize, static_eval: i32, in_check: bool) -> i32 {
+fn calc_improvement_and_complexity_trend(
+    td: &ThreadData,
+    ply: usize,
+    static_eval: i32,
+    correction: i32,
+    in_check: bool
+) -> (Option<i32>, Option<i32>) {
     if ply >= 2 && is_defined(td.stack[ply - 2].static_eval) && !in_check {
-        static_eval - td.stack[ply - 2].static_eval
+        (Some(static_eval - td.stack[ply - 2].static_eval), Some(correction.abs() - td.stack[ply - 2].correction.abs()))
     } else if ply >= 4 && is_defined(td.stack[ply - 4].static_eval) && !in_check {
-        static_eval - td.stack[ply - 4].static_eval
+        (Some(static_eval - td.stack[ply - 4].static_eval), Some(correction.abs() - td.stack[ply - 4].correction.abs()))
     } else {
-        0
+        (None, None)
     }
 }
 

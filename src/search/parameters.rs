@@ -108,6 +108,10 @@ tunable_params! {
     lmr_noisy_base               = 97, 50..=150,           true;
     lmr_noisy_div                = 298, 250..=400,         true;
     lmr_complexity_margin        = 93, 0..=300,            true;
+    lmr_complexity_trend_div     = 100, 50..=200,          true;
+    lmr_complexity_trend_offset  = 120, 0..=300,           true;
+    lmr_complexity_trend_min     = -2048, -4096..=0,       true;
+    lmr_complexity_trend_max     = 2048, 0..=4096,          true;
     lmr_complex                  = 271, 0..=2048,          true;
     lmr_good_noisy               = 908, 0..=2048,          true;
     lmr_bad_noisy                = 720, 0..=2048,          true;
@@ -315,8 +319,8 @@ tunable_arrays! {
 }
 
 #[inline]
-pub fn late_move_threshold(depth: i32, improvement: i32) -> i32 {
-    let adjust = improvement.clamp(lmp_improvement_min(), lmp_improvement_max());
+pub fn late_move_threshold(depth: i32, improvement: Option<i32>) -> i32 {
+    let adjust = improvement.unwrap_or(0).clamp(lmp_improvement_min(), lmp_improvement_max());
     let factor0 = lmp_factor0_base() + lmp_factor0_scale() * adjust / 16;
     let factor1 = lmp_factor1_base() + lmp_factor1_scale() * adjust / 16;
 
@@ -347,4 +351,14 @@ pub fn se_dext_margin(is_quiet: bool) -> i32 {
     } else {
         se_dext_noisy_margin()
     }
+}
+
+/// Complexity trend LMR: reduce more if the position is getting less complex, and vice versa.
+#[inline]
+pub fn complexity_trend_reduction(complexity_trend: Option<i32>) -> i32 {
+    let div = lmr_complexity_trend_div();
+    let offset = lmr_complexity_trend_offset();
+    let min = lmr_complexity_trend_min();
+    let max = lmr_complexity_trend_max();
+    (complexity_trend.unwrap_or(0) * 1024 / div + offset).clamp(min, max)
 }
