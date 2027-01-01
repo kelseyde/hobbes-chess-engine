@@ -157,7 +157,7 @@ impl Entry {
     }
 
     pub fn score(&self, ply: usize) -> i16 {
-        to_search(self.score as i32, ply) as i16
+        to_search(self.score as i32, ply, self.flag()) as i16
     }
 
     pub fn static_eval(&self) -> i16 {
@@ -311,7 +311,7 @@ impl TranspositionTable {
         let new_entry = Entry {
             key: key_part,
             best_move: mv.0,
-            score: to_tt(score, ply) as i16,
+            score: to_tt(score, ply, flag) as i16,
             eval: static_eval as i16,
             depth: depth as u8,
             flags: Flags::new(flag, pv, tt_age),
