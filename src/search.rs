@@ -440,7 +440,7 @@ fn alpha_beta<NODE: NodeType>(
             }
             // NMP 'near miss' reduction: if making a null move only just fails to beat beta, a
             // real move will likely beat it. So we reduce the search depth.
-            if score >= beta - nmp_near_miss_margin() - 30 * (tt_flag == Lower) as i32 {
+            if score >= beta - nmp_near_miss_margin() - 30 * cut_node as i32 {
                 depth -= 1;
             }
         }
